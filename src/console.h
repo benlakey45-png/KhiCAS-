@@ -52,6 +52,7 @@ int print_color(int print_x,int print_y,const char *s,int color,bool invert,bool
 int print_msg12(const char * msg1,const char * msg2,int textY=40);
 void PrintMini(int x,int y,const char * s,int mode);
 void insert(std::string & s,int pos,const char * add);
+void chem_screen();
 int inputline(const char * msg1,const char * msg2,std::string & s,bool numeric,int ypos=65);
   void set_pixel(int xc,int yc,unsigned short color);
   extern "C" int clip_ymin; // 0 or 24

@@ -204,3 +204,10 @@ The total app size ranges from 2.2MB to 2.8MB, approximately.
 Note that 2 apps do never share a flash page, as a consequence you can
 add space up to a multiple of 65.536, e.g. 2260 KB and 2280 KB will
 leave free the same amount of flash.
+
+## Chem tool (fork addition)
+
+Press ALPHA then F5 to open the `tools` menu and choose `chem`. Type a name or formula
+(lowercase is fine), optionally followed by grams or a particle count:
+`h2so4 49`, `cacl2 5e32`, `iron(iii) oxide`, `co2`, `ag`. The portable core is in
+`src/chem/` and is unit tested (`tests/test_chem_core.py`).

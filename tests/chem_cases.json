@@ -1,0 +1,509 @@
+{
+"f2n": [
+[
+"NH4Cl",
+"ammonium chloride"
+],
+[
+"Fe(NO3)3",
+"iron(III) nitrate"
+],
+[
+"TiBr3",
+"titanium(III) bromide"
+],
+[
+"Cu3P",
+"copper(I) phosphide"
+],
+[
+"SnSe2",
+"tin(IV) selenide"
+],
+[
+"GaAs",
+"gallium arsenide"
+],
+[
+"Pb(SO4)2",
+"lead(IV) sulfate"
+],
+[
+"Be(HCO3)2",
+"beryllium hydrogen carbonate"
+],
+[
+"Mn2(SO3)3",
+"manganese(III) sulfite"
+],
+[
+"Al(CN)3",
+"aluminum cyanide"
+],
+[
+"Cr(PO4)2",
+"chromium(VI) phosphate"
+],
+[
+"V(CO3)2",
+"vanadium(IV) carbonate"
+],
+[
+"Sn(NO2)2",
+"tin(II) nitrite"
+],
+[
+"Co2O3",
+"cobalt(III) oxide"
+],
+[
+"Ti(C2H3O2)2",
+"titanium(II) acetate"
+],
+[
+"V2S5",
+"vanadium(V) sulfide"
+],
+[
+"Cr(OH)3",
+"chromium(III) hydroxide"
+],
+[
+"LiI",
+"lithium iodide"
+],
+[
+"Pb3N2",
+"lead(II) nitride"
+],
+[
+"AgBr",
+"silver bromide"
+],
+[
+"NaBr",
+"sodium bromide"
+],
+[
+"Sc(OH)3",
+"scandium hydroxide"
+],
+[
+"V2(SO4)3",
+"vanadium(III) sulfate"
+],
+[
+"NH4F",
+"ammonium fluoride"
+],
+[
+"CaCO3",
+"calcium carbonate"
+],
+[
+"NiPO4",
+"nickel(III) phosphate"
+],
+[
+"Li2SO3",
+"lithium sulfite"
+],
+[
+"Zn3P2",
+"zinc phosphide"
+],
+[
+"Sr(C2H3O2)2",
+"strontium acetate"
+],
+[
+"Cu2O",
+"copper(I) oxide"
+],
+[
+"Ag3PO4",
+"silver phosphate"
+],
+[
+"SnS2",
+"tin(IV) sulfide"
+],
+[
+"Ti(CN)4",
+"titanium(IV) cyanide"
+],
+[
+"KMnO4",
+"potassium permanganate"
+],
+[
+"CoCO3",
+"cobalt(II) carbonate"
+],
+[
+"CdSO3",
+"cadmium sulfite"
+],
+[
+"Cu(NO2)2",
+"copper(II) nitrite"
+],
+[
+"Fe(HCO3)2",
+"iron(II) hydrogen carbonate"
+],
+[
+"Na2CO3",
+"sodium carbonate"
+],
+[
+"P2O5",
+"diphosphorus pentoxide"
+],
+[
+"NH3",
+"ammonia"
+],
+[
+"FeSO4",
+"iron(II) sulfate"
+],
+[
+"SiO2",
+"silicon dioxide"
+],
+[
+"GaCl3",
+"gallium chloride"
+],
+[
+"CoBr2",
+"cobalt(II) bromide"
+],
+[
+"B2H4",
+"diboron tetrahydride"
+],
+[
+"CO",
+"carbon monoxide"
+],
+[
+"BBr3",
+"boron tribromide"
+],
+[
+"CaSO4",
+"calcium sulfate"
+],
+[
+"C2Br6",
+"dicarbon hexabromide"
+],
+[
+"Cr(CO3)3",
+"chromium(VI) carbonate"
+],
+[
+"Ag3P",
+"silver phosphide"
+],
+[
+"IO2",
+"iodine dioxide"
+],
+[
+"VO2",
+"vanadium(IV) oxide"
+],
+[
+"PbS",
+"lead(II) sulfide"
+],
+[
+"CH4",
+"methane"
+],
+[
+"N2O3",
+"dinitrogen trioxide"
+],
+[
+"Ca(C2H3O2)2",
+"calcium acetate"
+],
+[
+"Ti(SO4)2",
+"titanium(IV) sulfate"
+],
+[
+"FePO4",
+"iron(III) phosphate"
+],
+[
+"K3N",
+"potassium nitride"
+],
+[
+"SO2",
+"sulfur dioxide"
+],
+[
+"CuOH",
+"copper(I) hydroxide"
+],
+[
+"Zn(NO2)2",
+"zinc nitrite"
+],
+[
+"V2S3",
+"vanadium(III) sulfide"
+],
+[
+"Mo(SO4)3",
+"molybdenum(VI) sulfate"
+]
+],
+"n2f": [
+[
+"chromium (VI) phosphate",
+"Cr(PO4)2"
+],
+[
+"vanadium (IV) carbonate",
+"V(CO3)2"
+],
+[
+"tin (II) nitrite",
+"Sn(NO2)2"
+],
+[
+"cobalt (III) oxide",
+"Co2O3"
+],
+[
+"titanium (II) acetate",
+"Ti(C2H3O2)2"
+],
+[
+"vanadium (V) sulfide",
+"V2S5"
+],
+[
+"chromium (III) hydroxide",
+"Cr(OH)3"
+],
+[
+"lithium iodide",
+"LiI"
+],
+[
+"lead (II) nitride",
+"Pb3N2"
+],
+[
+"silver bromide",
+"AgBr"
+],
+[
+"lithium acetate",
+"LiC2H3O2"
+],
+[
+"iron (II) phosphate",
+"Fe3(PO4)2"
+],
+[
+"titanium (II) selenide",
+"TiSe"
+],
+[
+"calcium bromide",
+"CaBr2"
+],
+[
+"gallium chloride",
+"GaCl3"
+],
+[
+"sodium hydride",
+"NaH"
+],
+[
+"beryllium hydroxide",
+"Be(OH)2"
+],
+[
+"zinc carbonate",
+"ZnCO3"
+],
+[
+"manganese (VII) arsenide",
+"Mn3As7"
+],
+[
+"copper (II) chlorate",
+"Cu(ClO3)2"
+],
+[
+"cobalt (III) chromate",
+"Co2(CrO4)3"
+],
+[
+"ammonium oxide",
+"(NH4)2O"
+],
+[
+"potassium hydroxide",
+"KOH"
+],
+[
+"lead (IV) sulfate",
+"Pb(SO4)2"
+],
+[
+"silver cyanide",
+"AgCN"
+],
+[
+"vanadium (V) nitride",
+"V3N5"
+],
+[
+"strontium acetate",
+"Sr(C2H3O2)2"
+],
+[
+"molybdenum (VI) sulfate",
+"Mo(SO4)3"
+],
+[
+"platinum (II) sulfide",
+"PtS"
+],
+[
+"ammonium sulfate",
+"(NH4)2SO4"
+],
+[
+"dinitrogen trioxide",
+"N2O3"
+],
+[
+"nitrogen",
+"N2"
+],
+[
+"methane",
+"CH4"
+],
+[
+"phosphorus trifluoride",
+"PF3"
+],
+[
+"vanadium (V) oxide",
+"V2O5"
+],
+[
+"aluminum hydroxide",
+"Al(OH)3"
+],
+[
+"zinc sulfide",
+"ZnS"
+],
+[
+"silicon tetrafluoride",
+"SiF4"
+],
+[
+"silver phosphate",
+"Ag3PO4"
+],
+[
+"tetraphosphorus triselenide",
+"P4Se3"
+],
+[
+"potassium acetate",
+"KC2H3O2"
+],
+[
+"iron (II) phosphide",
+"Fe3P2"
+],
+[
+"disilicon hexabromide",
+"Si2Br6"
+],
+[
+"titanium (IV) nitrate",
+"Ti(NO3)4"
+],
+[
+"diselenium diiodide",
+"Se2I2"
+],
+[
+"copper (I) phosphate",
+"Cu3PO4"
+],
+[
+"gallium oxide",
+"Ga2O3"
+],
+[
+"tetrasulfur dinitride",
+"S4N2"
+],
+[
+"phosphorus",
+"P4"
+],
+[
+"silicon dioxide",
+"SiO2"
+],
+[
+"nickel (III) sulfide",
+"Ni2S3"
+],
+[
+"manganese (II) phosphate",
+"Mn3(PO4)2"
+],
+[
+"silver acetate",
+"AgC2H3O2"
+],
+[
+"diboron tetrabromide",
+"B2Br4"
+],
+[
+"magnesium sulfate heptahydrate",
+"MgSO4.7H2O"
+],
+[
+"potassium carbonate",
+"K2CO3"
+],
+[
+"tin (IV) selenide",
+"SnSe2"
+],
+[
+"carbon tetrachloride",
+"CCl4"
+]
+],
+"refused": [
+"YClO3",
+"Xx",
+"h2so5x",
+"iron oxide",
+"12345"
+]
+}
