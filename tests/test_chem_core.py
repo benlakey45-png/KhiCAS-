@@ -24,8 +24,8 @@ class ChemCore(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def run_all(self, queries):
-        p = subprocess.run([self.exe], input="\n".join(queries) + "\n", capture_output=True,
+    def run_all(self, queries, tool=None):
+        p = subprocess.run([self.exe] + ([tool] if tool else []), input="\n".join(queries) + "\n", capture_output=True,
                            text=True, check=True)
         outs = p.stdout.split("\n--\n")
         self.assertEqual(len(outs) - 1, len(queries))
@@ -97,6 +97,54 @@ class ChemCore(unittest.TestCase):
         outs = self.run_all(["h2so4 " + "9" * 40, "h2so4 5e999", "h2so4 1e38"])
         for o in outs:
             self.assertIn("number too large", o)
+
+    def test_nomenclature_details(self):
+        out = self.run_all(["h2o2", "nacl", "c6h12o6", "cuso4.5h2o", "co2"], "nomen")
+        h2o2, nacl, glu, hyd, co2 = out
+        self.assertIn("empirical HO  molecular H2O2", h2o2)
+        self.assertIn("mass %: H 5.93 O 94.07", h2o2)
+        self.assertIn("EN (Pauling): H 2.20 O 3.44", h2o2)
+        self.assertIn("max dEN 1.24 -> polar covalent", h2o2)
+        self.assertIn("max dEN 2.23 -> ionic bond", nacl)
+        self.assertIn("formula unit NaCl  empirical NaCl", nacl)
+        self.assertIn("molecular, no naming rule", glu)
+        self.assertIn("empirical CH2O  molecular C6H12O6", glu)
+        self.assertIn("atoms (21): Cu S O9 H10", hyd)
+        self.assertNotIn("empirical", hyd)
+        self.assertIn("max dEN 0.89 -> polar covalent", co2)
+
+    def test_nomenclature_mass_percent_sums_to_100(self):
+        for q in ["h2so4", "fe2o3", "(nh4)2co3", "al2(so4)3", "c2h6"]:
+            out = self.run_all([q], "nomen")[0]
+            line = out.split("mass %:")[1].split("EN (")[0]
+            vals = [float(x) for x in re.findall(r"[A-Z][a-z]? ([\d.]+)", line)]
+            self.assertAlmostEqual(sum(vals), 100.0, delta=0.05, msg=q)
+
+    def test_element_card(self):
+        fe, z26, og, gd = self.run_all(["fe", "26", "oganesson", "gd"], "element")
+        self.assertEqual(fe, z26)
+        self.assertIn("Fe  =  Iron   Z=26", fe)
+        self.assertIn("config [Ar] 3d6 4s2", fe)
+        self.assertIn("EN (Pauling) 1.83", fe)
+        self.assertIn("transition metal", fe)
+        self.assertIn("config [Rn] 5f14 6d10 7s2 7p6", og)
+        self.assertIn("noble gas", og)
+        self.assertIn("lanthanide", gd)
+        self.assertIn("f-block", gd)
+
+    def test_element_card_all_118(self):
+        data = open(os.path.join(SRC, "chem", "chem_data.h")).read()
+        syms = re.search(r"ZSYM\[119\]=\{(.*?)\};", data, re.S).group(1).replace('"', "").split(",")[1:]
+        outs = self.run_all([str(z) for z in range(1, 119)], "element")
+        for z, (sym, out) in enumerate(zip(syms, outs), 1):
+            with self.subTest(z=z):
+                self.assertTrue(out.startswith(sym + "  =  "), out)
+                self.assertIn("Z=%d" % z, out)
+                self.assertIn("config ", out)
+
+    def test_element_bad_input(self):
+        for q in ["zz", "119", "0", ""]:
+            self.assertNotIn("Z=", self.run_all([q], "element")[0])
 
     def test_empty_and_long_input_do_not_crash(self):
         outs = self.run_all(["", "   ", "x" * 150, "(" * 60, "h2so4 " + "9" * 40])

@@ -104,5 +104,5 @@ sources and do not change the frozen 34-case CAS input list.
 `test_chem_core.py` builds `src/chem/chem_core.c` with the host C compiler and checks
 name/formula conversion (`chem_cases.json`), molar masses, moles/particles, all 118
 elements, case repair of lowercase input and rejection of oversized numbers.
-`test_chem_menu.py` checks that the `tools` menu (alpha + F5) and the `chem` handler
+`test_chem_menu.py` checks that the `chem` menu (alpha + F5: nomenclature, element, moles) and its handlers
 are wired into every `conf_standard` variant. Neither needs CEdev.

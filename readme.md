@@ -207,7 +207,14 @@ leave free the same amount of flash.
 
 ## Chem tool (fork addition)
 
-Press ALPHA then F5 to open the `tools` menu and choose `chem`. Type a name or formula
-(lowercase is fine), optionally followed by grams or a particle count:
-`h2so4 49`, `cacl2 5e32`, `iron(iii) oxide`, `co2`, `ag`. The portable core is in
-`src/chem/` and is unit tested (`tests/test_chem_core.py`).
+Press ALPHA then F5 to open the `chem` menu:
+
+- `nomenclature`: type a name or a formula (lowercase is fine) and get the other one, plus
+  molar mass, atom counts, empirical/molecular formula, mass percent, Pauling
+  electronegativities and the bond type from the largest difference.
+- `element`: symbol, name or atomic number gives a card (mass, period, group, block, electron
+  configuration, electronegativity, common ion).
+- `moles`: formula plus grams or a particle count (`h2so4 49`, `cacl2 5e32`).
+
+The portable core is in `src/chem/` and is unit tested (`tests/test_chem_core.py`).
+`tools/gen_chem_elem.py` regenerates the element table (needs `pip install mendeleev`).

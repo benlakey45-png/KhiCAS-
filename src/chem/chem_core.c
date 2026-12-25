@@ -1,6 +1,7 @@
 #include <string.h>
 #include "chem_core.h"
 #include "chem_data.h"
+#include "chem_elem.h"
 
 #define AVO 6.022e23f
 
@@ -422,10 +423,130 @@ static void elp(int z){
 }
 
 
+/* ---------- composition / detail (nomenclature tool) ---------- */
+static short tot[119], ecs[5][119]; static unsigned char eord[48]; static int neo; static char seen[119];
+static int ecount_seg(const char*t,int mult){
+  int d=0,k=0,z;
+  memset(ecs[0],0,sizeof ecs[0]);
+  while(t[k]){
+    if(t[k]=='('){ if(++d>4)return 0; memset(ecs[d],0,sizeof ecs[d]); k++; }
+    else if(t[k]==')'){
+      int m,i; if(!d)return 0; k++; m=num(t,&k);
+      for(i=1;i<=118;i++)ecs[d-1][i]+=ecs[d][i]*m;
+      d--;
+    } else {
+      int m; z=at(t,&k); if(!z)return 0; m=num(t,&k);
+      ecs[d][z]+=m;
+      if(!seen[z]&&neo<47){seen[z]=1;eord[neo++]=z;}
+    }
+  }
+  if(d)return 0;
+  for(z=1;z<=118;z++)tot[z]+=ecs[0][z]*mult;
+  return 1;
+}
+static int ecount(const char*f){
+  char cur[MAXS]; int n=0,first=1,k,st,mu;
+  memset(tot,0,sizeof tot); memset(seen,0,sizeof seen); neo=0;
+  for(k=0;;k++){
+    char c=f[k];
+    if(c=='.'||c==0){
+      cur[n]=0; st=0; mu=1; if(!first)mu=num(cur,&st);
+      if(!ecount_seg(cur+st,mu))return 0;
+      n=0; first=0; if(!c)break;
+    } else if(n<MAXS-1)cur[n++]=c;
+  }
+  return 1;
+}
+static int lc;
+static void it(const char*s){ int n=strlen(s); if(lc&&lc+1+n>36){nl();lc=0;} if(lc){pc(' ');lc++;} ps(s); lc+=n; }
+static void itend(void){ if(lc){nl();lc=0;} }
+static void fmtf(char*dst,int cap,float v,int d){
+  char*sb=ob; int sc=ocap,sl=olen;
+  ob=dst; ocap=cap; olen=0; dst[0]=0; pfix(v,d);
+  ob=sb; ocap=sc; olen=sl;
+}
+static void detail(const R*r,float ms){
+  int i,g=0,z; char b[24],f[MAXS]; float lo=9,hi=0;
+  if(!ecount(r->f))return;
+  for(i=0;i<neo;i++){ int c=tot[eord[i]]; g=g?gcd(g,c):c; }
+  /* atoms */
+  { int sum=0; for(i=0;i<neo;i++)sum+=tot[eord[i]];
+    ps("atoms ("); pint(sum); ps("):"); lc=8; if(sum>99)lc=9;
+    for(i=0;i<neo;i++){ z=eord[i]; strcpy(b,ZSYM[z]); if(tot[z]>1)catn(b,tot[z]); it(b); }
+    itend(); }
+  /* empirical / molecular */
+  f[0]=0;
+  for(i=0;i<neo;i++){ z=eord[i]; cat(f,ZSYM[z]); if(tot[z]/g>1)catn(f,tot[z]/g); }
+  if(!strcmp(r->kind,"covalent")||!strcmp(r->kind,"acid")){
+    ps("empirical "); ps(f); ps("  molecular "); ps(r->f); nl();
+  } else if(strchr(r->f,'.')){ ps("formula unit "); ps(r->f); nl(); }
+  else { ps("formula unit "); ps(r->f); ps("  empirical "); ps(f); nl(); }
+  /* mass percent */
+  ps("mass %:"); lc=7;
+  for(i=0;i<neo;i++){ char t[16]; z=eord[i]; strcpy(b,ZSYM[z]); cat(b," "); fmtf(t,16,100.0f*ZMAS[z]*tot[z]/ms,2); cat(b,t); it(b); }
+  itend();
+  /* electronegativity */
+  ps("EN (Pauling):"); lc=14;
+  for(i=0;i<neo;i++){ char t[16]; z=eord[i]; strcpy(b,ZSYM[z]); cat(b," ");
+    if(ZEN[z]){ float e=ZEN[z]/100.0f; fmtf(t,16,e,2); cat(b,t); if(e<lo)lo=e; if(e>hi)hi=e; } else cat(b,"?");
+    it(b); }
+  itend();
+  if(hi>0&&hi>lo){
+    float d=hi-lo; char t[16]; fmtf(t,16,d,2);
+    ps("max dEN "); ps(t); ps(" -> ");
+    if(!strcmp(r->kind,"ionic"))ps("ionic bond");
+    else if(d<0.4f)ps("nonpolar covalent");
+    else if(d<1.7f)ps("polar covalent");
+    else ps("ionic character");
+    nl();
+  } else if(hi>0){ ps("dEN 0 -> nonpolar covalent"); nl(); }
+}
+static const char*ecat(int z){
+  int g=ZGRP[z],b=ZBLK[z];
+  if(z==1)return "nonmetal";
+  if(g==1)return "alkali metal";
+  if(g==2)return "alkaline earth metal";
+  if(g==17)return "halogen";
+  if(g==18)return "noble gas";
+  if((z>=57&&z<=71))return "lanthanide";
+  if((z>=89&&z<=103))return "actinide";
+  if(b=='d')return "transition metal";
+  switch(z){ case 5:case 14:case 32:case 33:case 51:case 52: return "metalloid";
+    case 6:case 7:case 8:case 15:case 16:case 34: return "nonmetal"; }
+  return "post-transition metal";
+}
+static void elem_full(int z){
+  int c=ZCHG[z],k,g=ZGRP[z],v=0;
+  ps(ZSYM[z]); ps("  =  "); pc(ZNAM[z][0]-32); ps(ZNAM[z]+1); ps("   Z="); pint(z); nl();
+  ps("molar mass "); pfix(ZMAS[z],3); ps(" g/mol"); nl();
+  ps(ecat(z)); nl();
+  ps("period "); pint(ZPER[z]);
+  if(g){ ps("  group "); pint(g); ps("  block "); pc(ZBLK[z]); } else ps("  f-block");
+  nl();
+  ps("config "); ps(ZCFG[z]); nl();
+  if(g==1||g==2)v=g; else if(g>=13&&g<=18)v=g-10;
+  if(z==2)v=2;
+  if(v){ ps("valence e- "); pint(v); nl(); }
+  ps("EN (Pauling) "); if(ZEN[z])pfix(ZEN[z]/100.0f,2); else ps("n/a"); nl();
+  ps("ion: ");
+  if(z==1)ps("1+ (1- as hydride)");
+  else if(c==9)ps("varies, roman numeral");
+  else if(c>0){pint(c);ps("+");}
+  else{
+    int f=0;
+    for(k=0;k<NA;k++)if(!strcmp(ZAS[k],ZSYM[z])){pint(ZAC[k]);ps("-");f=1;}
+    if(!f)ps("none common");
+  }
+  nl();
+}
+
 /* ---- case repair: let the user type "nacl" / "co2" / "mg3(po4)2" in lowercase ---- */
 static char rc_in[MAXS], rc_out[MAXS]; static int rc_cnt; static R rc_res; static int rc_found;
 static void rc_leaf(int o) __attribute__((noinline));
-static void rc_leaf(int o){ rc_out[o]=0; rc_cnt++; rc_res=f2n(rc_out); if(rc_res.ok==1)rc_found=1; }
+static int rc_mass; static char rc_fb[MAXS];
+static void rc_leaf(int o){ rc_out[o]=0; rc_cnt++;
+  if(rc_mass){ if(fmass(rc_out)>0){ strcpy(rc_fb,rc_out); rc_found=1; } return; }
+  rc_res=f2n(rc_out); if(rc_res.ok==1)rc_found=1; }
 static void rc_go(int i,int o){
   char c; int z;
   if(rc_found||rc_cnt>48)return;
@@ -438,7 +559,7 @@ static void rc_go(int i,int o){
   if(islo(rc_in[i+1])){ rc_out[o+1]=rc_in[i+1]; z=z_sym(rc_out+o,2); if(z)rc_go(i+2,o+2); }
 }
 static R recase(const char*s){
-  int i,hasup=0;
+  int i,hasup=0; rc_mass=0;
   for(i=0;s[i]&&i<MAXS-2;i++){ rc_in[i]=isup(s[i])?s[i]+32:s[i]; hasup|=isup(s[i]); }
   rc_in[i]=0; rc_cnt=0; rc_found=0; rc_res=bad();
   if(i>24)return rc_res;
@@ -446,7 +567,15 @@ static R recase(const char*s){
   return rc_res;
 }
 
-int chem_run(const char*in,char*out,int outsz){
+static int ismetal(int z){ const char*c=ecat(z); return strcmp(c,"nonmetal")&&strcmp(c,"metalloid")&&strcmp(c,"halogen")&&strcmp(c,"noble gas"); }
+static int recase_mass(const char*s){
+  int i; rc_mass=1;
+  for(i=0;s[i]&&i<MAXS-2;i++)rc_in[i]=isup(s[i])?s[i]+32:s[i];
+  rc_in[i]=0; rc_cnt=0; rc_found=0; rc_fb[0]=0;
+  if(i<=24)rc_go(0,0);
+  rc_mass=0; return rc_found;
+}
+static int run(const char*in,char*out,int outsz,int mode){
   char s[MAXS],lw[MAXS]; int n,k,l=0,isf; float gm=0,pcnt=0; R r;
   ob=out; ocap=outsz; olen=0; out[0]=0;
   /* collapse spaces */
@@ -471,15 +600,33 @@ int chem_run(const char*in,char*out,int outsz){
     if(n==1)z=el_of(s);
     if(z){ elp(z); return 1; }
     if(n==1){ R q=recase(s); if(q.ok==1){ r=q; goto show; } }
-    if(n==1)ms=fmass(s);
-    if(ms>0){ ps("no name found (charges do not balance)"); nl(); info(ms,gm,pcnt); return 1; }
+    if(n==1){ ms=fmass(s); if(ms<=0&&recase_mass(s)){ strcpy(s,rc_fb); ms=fmass(s); } }
+    if(ms>0){ if(mode==0){ R q=mk(s,"","covalent","");
+        if(ecount(s)){ int i; for(i=0;i<neo;i++)if(ismetal(eord[i]))strcpy(q.kind,"ionic"); }
+        if(strcmp(q.kind,"ionic")){ ps(s); ps("  (molecular, no naming rule)"); }
+        else { ps("no name found (charges do not balance)"); }
+        nl(); detail(&q,ms); } else { ps("no name found (charges do not balance)"); nl(); info(ms,gm,pcnt); } return 1; }
     ps("not recognized: "); ps(s); nl(); ps("formulas need exact case: Mg3(PO4)2"); nl(); ps("names: iron(III) oxide, sulfuric acid");
     return 0;
   }
 show:
   ps(r.f); ps("  =  "); ps(r.nm); nl();
   ps(r.kind); ps(": "); ps(r.info); nl();
-  info(fmass(r.f),gm,pcnt);
+  if(mode==0){ detail(&r,fmass(r.f)); } else info(fmass(r.f),gm,pcnt);
   (void)k; (void)isf;
   return 1;
+}
+
+int chem_run(const char*in,char*out,int outsz){ return run(in,out,outsz,1); }
+int chem_nomen(const char*in,char*out,int outsz){ return run(in,out,outsz,0); }
+int chem_element(const char*in,char*out,int outsz){
+  char s[MAXS],t[MAXS]; int z=0,v=0,k=0;
+  ob=out; ocap=outsz; olen=0; out[0]=0; lc=0;
+  norm(in,t);
+  if(!t[0]){ ps("type a symbol, name or Z"); return 0; }
+  if(isdg(t[0])){ for(;isdg(t[k]);k++)v=v*10+t[k]-'0'; if(!t[k]&&v>=1&&v<=118)z=v; }
+  else z=el_of(in);
+  (void)s;
+  if(!z){ ps("no such element: "); ps(t); nl(); ps("try fe, iron, or 26"); return 0; }
+  elem_full(z); return 1;
 }
