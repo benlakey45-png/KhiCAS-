@@ -6,7 +6,6 @@ extern "C" {
 #endif
 int chem_run(const char *in, char *out, int outsz);     /* name<->formula + moles/particles */
 int chem_nomen(const char *in, char *out, int outsz);   /* name<->formula + composition, EN, bond type */
-int chem_element(const char *in, char *out, int outsz); /* element card: symbol, name or Z */
 #ifdef __cplusplus
 }
 #endif

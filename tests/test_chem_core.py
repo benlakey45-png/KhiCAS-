@@ -75,7 +75,8 @@ class ChemCore(unittest.TestCase):
 
     def test_all_118_elements_resolve(self):
         data = open(os.path.join(SRC, "chem", "chem_data.h")).read()
-        syms = re.search(r"ZSYM\[119\]=\{(.*?)\};", data, re.S).group(1).replace('"', "").split(",")
+        flat = re.search(r'ZSYMS\[\]="(.*?)";', data).group(1)
+        syms = [flat[i:i + 2].strip() for i in range(0, len(flat), 2)]
         self.assertEqual(len(syms), 119)
         outs = self.run_all(syms[1:])
         for sym, out in zip(syms[1:], outs):
@@ -107,7 +108,7 @@ class ChemCore(unittest.TestCase):
         self.assertIn("max dEN 1.24 -> polar covalent", h2o2)
         self.assertIn("max dEN 2.23 -> ionic bond", nacl)
         self.assertIn("formula unit NaCl  empirical NaCl", nacl)
-        self.assertIn("molecular, no naming rule", glu)
+        self.assertIn("no naming rule", glu)
         self.assertIn("empirical CH2O  molecular C6H12O6", glu)
         self.assertIn("atoms (21): Cu S O9 H10", hyd)
         self.assertNotIn("empirical", hyd)
@@ -136,8 +137,12 @@ class ChemCore(unittest.TestCase):
         self.assertIn("Cobalt", co)
         self.assertIn("carbon monoxide", upper)
 
+    def card(self, queries):
+        return [o.split("\n", 1)[1] if o.startswith("> element") else o
+                for o in self.run_all(queries, "nomen")]
+
     def test_element_card(self):
-        fe, z26, og, gd = self.run_all(["fe", "26", "oganesson", "gd"], "element")
+        fe, z26, og, gd = self.card(["fe", "26", "oganesson", "gd"])
         self.assertEqual(fe, z26)
         self.assertIn("Fe  =  Iron   Z=26", fe)
         self.assertIn("Fe  =  Iron   Z=26", self.run_all(["fe"], "nomen")[0])
@@ -151,17 +156,29 @@ class ChemCore(unittest.TestCase):
 
     def test_element_card_all_118(self):
         data = open(os.path.join(SRC, "chem", "chem_data.h")).read()
-        syms = re.search(r"ZSYM\[119\]=\{(.*?)\};", data, re.S).group(1).replace('"', "").split(",")[1:]
-        outs = self.run_all([str(z) for z in range(1, 119)], "element")
+        flat = re.search(r'ZSYMS\[\]="(.*?)";', data).group(1)
+        syms = [flat[i:i + 2].strip() for i in range(0, len(flat), 2)][1:]
+        outs = self.card([str(z) for z in range(1, 119)])
         for z, (sym, out) in enumerate(zip(syms, outs), 1):
             with self.subTest(z=z):
                 self.assertTrue(out.startswith(sym + "  =  "), out)
                 self.assertIn("Z=%d" % z, out)
                 self.assertIn("config ", out)
 
+    def test_period_and_block_are_derived_correctly(self):
+        want = {"h": (1, "s"), "he": (1, "s"), "li": (2, "s"), "c": (2, "p"), "fe": (4, "d"), "cs": (6, "s"),
+                "ba": (6, "s"), "xe": (5, "p"), "u": (7, None), "og": (7, "p"), "rn": (6, "p"), "zn": (4, "d")}
+        for q, (per, blk) in want.items():
+            out = self.card([q])[0]
+            with self.subTest(q=q):
+                self.assertIn("period %d" % per, out)
+                if blk:
+                    self.assertIn("block " + blk, out)
+        self.assertIn("f-block", self.card(["u"])[0])
+
     def test_element_bad_input(self):
         for q in ["zz", "119", "0", ""]:
-            self.assertNotIn("Z=", self.run_all([q], "element")[0])
+            self.assertNotIn("Z=", self.card([q])[0])
 
     def test_empty_and_long_input_do_not_crash(self):
         outs = self.run_all(["", "   ", "x" * 150, "(" * 60, "h2so4 " + "9" * 40])
