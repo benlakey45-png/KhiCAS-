@@ -209,11 +209,12 @@ leave free the same amount of flash.
 
 Press ALPHA then F5 to open the `chem` menu:
 
-- `nomenclature`: type a name or a formula (lowercase is fine) and get the other one, plus
-  molar mass, atom counts, empirical/molecular formula, mass percent, Pauling
-  electronegativities and the bond type from the largest difference.
-- `element`: symbol, name or atomic number gives a card (mass, period, group, block, electron
-  configuration, electronegativity, common ion).
+- `nomenclature`: an all-in-one identifier. It first decides whether you typed an element
+  (symbol, name or atomic number), a formula or a compound name, then answers accordingly.
+  An element gets a card (mass, period, group, block, electron configuration, electronegativity,
+  common ion). A formula gives its name and a name gives its formula, plus molar mass, atom
+  counts, empirical/molecular formula, mass percent, Pauling electronegativities and bond type.
+  Case matters only for two-letter symbols: `co` is cobalt, `CO` is carbon monoxide.
 - `moles`: formula plus grams or a particle count (`h2so4 49`, `cacl2 5e32`).
 
 The portable core is in `src/chem/` and is unit tested (`tests/test_chem_core.py`).

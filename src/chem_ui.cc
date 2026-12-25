@@ -21,21 +21,20 @@ static void chem_wrap(const char * out,char lines[][CHEM_COLS+1],int & n,int max
 }
 
 // Returns when the user leaves with EXIT.
-// mode 0: nomenclature, 1: element, 2: moles
+// mode 0: nomenclature (identifies element / formula / name), 1: moles
 void chem_screen(int mode){
-  static std::string s[3];
+  static std::string s[2];
   static char out[1500];
   static char lines[40][CHEM_COLS+1];
-  static const char * const hint[3]={"name or formula  (h2so4, iron(III) oxide)","symbol, name or Z  (fe, iron, 26)","formula [g | 6e23]  (h2so4 49)"};
-  static const char * const label[3]={"NOMEN:","ELEM:","MOLES:"};
-  if (mode<0 || mode>2) mode=0;
+  static const char * const hint[2]={"element, formula or name (fe, h2so4, iron(III) oxide)","formula [g | 6e23]  (h2so4 49)"};
+  static const char * const label[2]={"ID:","MOLES:"};
+  if (mode<0 || mode>1) mode=0;
   s[mode].clear();
   for (;;){
     int r=inputline(hint[mode],label[mode],s[mode],false);
     if (r!=KEY_CTRL_EXE || s[mode].empty())
       return;
     if (mode==0) chem_nomen(s[mode].c_str(),out,sizeof(out));
-    else if (mode==1) chem_element(s[mode].c_str(),out,sizeof(out));
     else chem_run(s[mode].c_str(),out,sizeof(out));
     int n,top=0;
     chem_wrap(out,lines,n,40);

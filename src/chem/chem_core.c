@@ -407,6 +407,18 @@ static int el_of(const char*s){
   { char u[4]; int m=0; u[0]=islo(s[0])?s[0]-32:s[0]; u[1]=s[1]; u[2]=0; if(s[1]&&s[2])return 0; z=at(u,&m); if(z&&!u[m])return z; }
   return 0;
 }
+/* element if: atomic number, element name, or symbol typed as "Fe"/"fe"/"C" (not "CO") */
+static int el_strict(const char*in){
+  char t[MAXS]; int k,v=0,z,L;
+  norm(in,t);
+  if(!t[0]||strchr(t,' '))return 0;
+  if(isdg(t[0])){ for(k=0;isdg(t[k]);k++){ if(v<1000)v=v*10+t[k]-'0'; } return (!t[k]&&v>=1&&v<=118)?v:0; }
+  z=z_name_ci(t); if(z)return z;
+  L=strlen(in); while(L>0&&in[L-1]==' ')L--;
+  { const char*a=in; while(*a==' ')a++; L=strlen(a); while(L>0&&a[L-1]==' ')L--;
+    if(L==1||(L==2&&!isup(a[1]))){ char u[3]; int m=0; u[0]=islo(a[0])?a[0]-32:a[0]; u[1]=L==2?a[1]:0; u[2]=0; z=at(u,&m); if(z&&!u[m])return z; } }
+  return 0;
+}
 static void elp(int z){
   int c=ZCHG[z],k;
   ps(ZSYM[z]); ps("  =  "); pc(ZNAM[z][0]-32); ps(ZNAM[z]+1); nl();
@@ -591,6 +603,7 @@ static int run(const char*in,char*out,int outsz,int mode){
     if(ok){ s[strlen(s)-strlen(lw)]=0; l=strlen(s); while(l>0&&s[l-1]==' ')s[--l]=0; n--; }
   }
   if(!s[0]){ ps("type a name or formula"); return 0; }
+  if(mode==0&&n==1){ int z=el_strict(s); if(z){ ps("> element"); nl(); elem_full(z); return 1; } }
   isf=0; r=bad();
   if(n==1&&(isup(s[0])||s[0]=='(')){ isf=1; r=f2n(s); if(!r.ok){isf=0; r=n2f(s);} }
   else r=n2f(s);
@@ -599,10 +612,11 @@ static int run(const char*in,char*out,int outsz,int mode){
     int z=0; float ms=-1;
     if(n==1)z=el_of(s);
     if(z){ elp(z); return 1; }
-    if(n==1){ R q=recase(s); if(q.ok==1){ r=q; goto show; } }
+    if(n==1){ R q=recase(s); if(q.ok==1){ r=q; isf=1; goto show; } }
     if(n==1){ ms=fmass(s); if(ms<=0&&recase_mass(s)){ strcpy(s,rc_fb); ms=fmass(s); } }
     if(ms>0){ if(mode==0){ R q=mk(s,"","covalent","");
         if(ecount(s)){ int i; for(i=0;i<neo;i++)if(ismetal(eord[i]))strcpy(q.kind,"ionic"); }
+        ps("> formula"); nl();
         if(strcmp(q.kind,"ionic")){ ps(s); ps("  (molecular, no naming rule)"); }
         else { ps("no name found (charges do not balance)"); }
         nl(); detail(&q,ms); } else { ps("no name found (charges do not balance)"); nl(); info(ms,gm,pcnt); } return 1; }
@@ -610,6 +624,7 @@ static int run(const char*in,char*out,int outsz,int mode){
     return 0;
   }
 show:
+  if(mode==0){ ps(isf?"> formula -> name":"> name -> formula"); nl(); }
   ps(r.f); ps("  =  "); ps(r.nm); nl();
   ps(r.kind); ps(": "); ps(r.info); nl();
   if(mode==0){ detail(&r,fmass(r.f)); } else info(fmass(r.f),gm,pcnt);

@@ -120,10 +120,27 @@ class ChemCore(unittest.TestCase):
             vals = [float(x) for x in re.findall(r"[A-Z][a-z]? ([\d.]+)", line)]
             self.assertAlmostEqual(sum(vals), 100.0, delta=0.05, msg=q)
 
+    def test_identifier_classifies_input(self):
+        cases = [("fe", "> element"), ("Fe", "> element"), ("iron", "> element"), ("26", "> element"),
+                 ("c", "> element"), ("co", "> element"), ("CO", "> formula -> name"),
+                 ("NO", "> formula -> name"), ("h2so4", "> formula -> name"),
+                 ("sulfuric acid", "> name -> formula"), ("iron(III) oxide", "> name -> formula"),
+                 ("c6h12o6", "> formula")]
+        outs = self.run_all([q for q, _ in cases], "nomen")
+        for (q, tag), out in zip(cases, outs):
+            with self.subTest(q=q):
+                self.assertEqual(out.split("\n")[0], tag, out)
+
+    def test_identifier_case_rules(self):
+        co, upper = self.run_all(["co", "CO"], "nomen")
+        self.assertIn("Cobalt", co)
+        self.assertIn("carbon monoxide", upper)
+
     def test_element_card(self):
         fe, z26, og, gd = self.run_all(["fe", "26", "oganesson", "gd"], "element")
         self.assertEqual(fe, z26)
         self.assertIn("Fe  =  Iron   Z=26", fe)
+        self.assertIn("Fe  =  Iron   Z=26", self.run_all(["fe"], "nomen")[0])
         self.assertIn("config [Ar] 3d6 4s2", fe)
         self.assertIn("EN (Pauling) 1.83", fe)
         self.assertIn("transition metal", fe)

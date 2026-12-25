@@ -15,7 +15,7 @@ class ChemMenuWiring(unittest.TestCase):
         cfgs = self.cfgs()
         self.assertEqual(len(cfgs), 4)
         for c in cfgs:
-            self.assertIn(r"F?   chem\nnomenclature\nelement\nmoles", c)
+            self.assertIn(r"F?   chem\nnomenclature\nmoles", c)
 
     def test_regular_menus_untouched(self):
         for c in re.findall(r'^\s*constexpr const char conf_standard\[\] = "(.*?)";', self.console, re.M):
@@ -23,14 +23,13 @@ class ChemMenuWiring(unittest.TestCase):
                 self.assertIn(item, c)
 
     def test_handler_present(self):
-        for item in ("nomenclature", "element", "moles"):
+        for item in ("nomenclature", "moles"):
             self.assertIn('strcmp("%s",ret)' % item, self.console)
         self.assertIn("chem_screen(", self.console)
 
     def test_ui_file_uses_core(self):
         ui = open(os.path.join(SRC, "chem_ui.cc")).read()
         self.assertIn("chem_nomen(", ui)
-        self.assertIn("chem_element(", ui)
         self.assertIn("chem_run(", ui)
         self.assertTrue(os.path.exists(os.path.join(SRC, "chem", "chem_core.c")))
 
